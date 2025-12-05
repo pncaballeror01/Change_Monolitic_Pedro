@@ -1,0 +1,722 @@
+/* Custom styles to match change.org */
+:root {
+    --change-red: #d92525;
+    --change-dark-red: #b91f1f;
+    --change-light-gray: #f6f4f3;
+    --change-text-gray: #5e6973;
+    --change-blue: #007bff; /* Para enlaces de acordeón y botones de causa */
+    --change-yellow: #ffc900; /* Amarillo de la marca para botones */
+}
+
+body {
+    font-family: Arial, sans-serif;
+    color: #333;
+    background-color: #fcfcfc; /* Un fondo muy claro para la página de lista */
+}
+
+.navbar-brand img {
+    height: 30px; 
+}
+
+.btn-danger {
+    background-color: var(--change-red);
+    border-color: var(--change-red);
+}
+
+.btn-danger:hover {
+    background-color: var(--change-dark-red);
+    border-color: var(--change-dark-red);
+}
+
+/* --- ESTILOS PÁGINA HOME --- */
+
+.hero-section {
+    background-color: var(--change-light-gray);
+    padding: 3rem 0;
+    background-image: radial-gradient(circle at center, rgba(0,0,0,0.03) 1px, transparent 1px);
+    background-size: 20px 20px;
+}
+
+.hero-section h1 {
+    font-size: clamp(1.8rem, 5vw, 3rem); /* Responsive font size */
+    font-weight: 800;
+    color: #333;
+}
+
+.hero-section p.lead {
+    font-size: clamp(1rem, 2.5vw, 1.3rem);
+    color: var(--change-text-gray);
+}
+
+.petition-hero-card {
+    position: relative;
+    cursor: pointer;
+    transition: none;
+    text-align: center;
+}
+
+.petition-hero-card img {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    object-fit: cover;
+    margin-bottom: 0.75rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+}
+
+.petition-hero-card .hero-card-body {
+    padding: 0 0.5rem;
+}
+
+.petition-hero-card .text-signatures {
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+.petition-hero-card .text-description {
+    font-size: 0.85rem;
+    color: var(--change-text-gray);
+    margin-top: 0.5rem;
+    height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transition: height 0.3s ease-in-out, opacity 0.3s ease-in-out;
+    line-height: 1.4;
+}
+
+.petition-hero-card:hover .text-description {
+    height: 4.2em;
+    opacity: 1;
+}
+
+.platform-section {
+    background-color: #fff;
+    padding: 4rem 0;
+    border-bottom: 1px solid #eee;
+}
+
+.platform-step {
+    text-align: center;
+    padding: 1rem;
+}
+
+.platform-step img {
+    width: 60px;
+    height: 60px;
+    margin-bottom: 1rem;
+}
+
+.platform-step h5 {
+    font-size: 1.1rem;
+    font-weight: bold;
+    color: #333;
+}
+
+.platform-step p {
+    font-size: 0.9rem;
+    color: var(--change-text-gray);
+}
+
+.advice-section {
+    background-color: #fff;
+    padding: 3rem 0;
+}
+
+.accordion-button {
+    font-size: 1.25rem;
+    font-weight: bold;
+    color: #333;
+    padding: 1.5rem 1rem;
+    background-color: #fff;
+    border: none;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+    width: 100%;
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.accordion-button:not(.collapsed) {
+    color: #333;
+    background-color: #f8f8f8;
+    box-shadow: none;
+}
+
+.accordion-button:focus {
+    box-shadow: none;
+    border-color: transparent;
+}
+
+.accordion-button::after {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='%23212529'%3e%3cpath fill-rule='evenodd' d='M1.646 4.646a.5.5 0 0 1 .708 0L8 10.293l5.646-5.647a.5.5 0 0 1 .708.708l-6 6a.5.5 0 0 1-.708 0l-6-6a.5.5 0 0 1 0-.708z'/%3e%3c/svg%3e");
+    transition: transform .2s ease-in-out;
+}
+.accordion-button:not(.collapsed)::after {
+    transform: rotate(-180deg);
+}
+
+
+.accordion-item {
+    border: none;
+    border-bottom: 1px solid #eee;
+}
+
+.accordion-body a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 1rem;
+    color: var(--change-blue);
+    text-decoration: none;
+    border-bottom: 1px solid #f8f8f8;
+}
+
+.accordion-body a:last-child {
+    border-bottom: none;
+}
+
+.accordion-body a:hover {
+    background-color: #f5f5f5;
+    color: var(--change-dark-red);
+}
+
+.causes-section {
+    padding: 4rem 0;
+    background-color: #fff;
+    border-top: 1px solid #eee;
+}
+
+.causes-section h2 {
+    font-weight: 800;
+    font-size: 2.2rem;
+    color: #333;
+}
+
+.causes-section p {
+    font-size: 1.1rem;
+    color: var(--change-text-gray);
+    margin-bottom: 2rem;
+}
+
+.cause-button {
+    color: var(--change-blue);
+    border: 2px solid var(--change-blue);
+    background-color: #fff;
+    padding: 0.75rem 1.25rem;
+    border-radius: 8px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: all 0.2s ease-in-out;
+}
+
+.cause-button:hover {
+    background-color: var(--change-blue);
+    color: #fff;
+}
+
+.popular-petitions-section {
+    background-color: var(--change-light-gray);
+    padding: 4rem 0;
+}
+
+.cta-section {
+    background-color: var(--change-light-gray);
+    padding: 4rem 0;
+    border-top: 1px solid #eee;
+}
+
+.cta-section h2 {
+    font-size: 2.5rem;
+    font-weight: 800;
+    line-height: 1.2;
+    margin-bottom: 1rem;
+}
+
+.cta-section p {
+    font-size: 1.1rem;
+    color: var(--change-text-gray);
+    margin-bottom: 2rem;
+}
+
+.btn-cta {
+    background-color: #fff;
+    border: 2px solid #ccc;
+    color: #333;
+    padding: 0.75rem 1.5rem;
+    font-weight: bold;
+    border-radius: 8px;
+    transition: all 0.2s ease-in-out;
+}
+
+.btn-cta:hover {
+    background-color: #f8f8f8;
+    border-color: #aaa;
+}
+
+.cta-section .img-fluid {
+    max-width: 100%;
+    height: auto;
+    display: block;
+    margin: 0 auto;
+    width: 250px;
+}
+
+/* --- FIN ESTILOS HOME --- */
+
+
+/* --- ESTILOS COMPARTIDOS (Tarjetas de Petición) --- */
+
+.petition-card {
+    background-color: #fff;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    transition: box-shadow 0.2s ease-in-out; 
+    cursor: pointer;
+    position: relative;
+    border: 1px solid #eee; /* Borde sutil */
+}
+
+.petition-card:hover {
+    box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+}
+
+.petition-card img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover; 
+    display: block;
+}
+
+.petition-card .card-body {
+    padding: 1rem;
+}
+
+.petition-card .card-title {
+    font-size: 1.05rem;
+    font-weight: bold;
+    line-height: 1.4;
+    margin-bottom: 0.75rem;
+    color: #333;
+}
+
+.petition-card .text-signatures {
+    font-size: 0.9rem;
+    color: var(--change-blue);
+    font-weight: bold;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.card-arrow {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background-color: rgba(0, 0, 0, 0.4);
+    color: white;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    text-decoration: none;
+    transition: background-color 0.2s ease;
+}
+.card-arrow:hover {
+    background-color: rgba(0, 0, 0, 0.7);
+    color: white;
+}
+
+.card-banner {
+    position: absolute;
+    top: 10px;
+    left: 0;
+    background-color: #f5a623;
+    color: #333;
+    padding: 0.2rem 0.6rem;
+    font-size: 0.8rem;
+    font-weight: bold;
+    border-top-right-radius: 4px;
+    border-bottom-right-radius: 4px;
+}
+
+.status-badge, .trend-badge {
+    font-size: 0.75rem;
+    font-weight: bold;
+    color: #fff;
+    padding: 0.2em 0.6em;
+    border-radius: 4px;
+    display: inline-block;
+    margin-bottom: 0.5rem;
+}
+.status-badge {
+    background-color: var(--change-red);
+}
+.trend-badge {
+    background-color: #008060;
+}
+
+/* --- FIN ESTILOS COMPARTIDOS --- */
+
+
+/* --- ESTILOS PÁGINA LISTA DE PETICIONES --- */
+
+/* Botón de búsqueda amarillo */
+.btn-warning {
+    background-color: var(--change-yellow);
+    border-color: var(--change-yellow);
+    color: #333;
+}
+.btn-warning:hover {
+    background-color: #e6b400;
+    border-color: #e6b400;
+    color: #333;
+}
+
+/* Tarjetas de Explorar */
+.explore-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.5rem 1rem;
+    background-color: #fff;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    text-decoration: none;
+    color: #333;
+    font-weight: bold;
+    font-size: 1.1rem;
+    transition: all 0.2s ease-in-out;
+}
+
+.explore-card:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    transform: translateY(-3px);
+    color: var(--change-blue);
+}
+
+.explore-card img {
+    width: 40px; /* Tamaño de los iconos */
+    height: 40px;
+    object-fit: contain;
+}
+
+/* Botones de Tema */
+.topic-button {
+    color: var(--change-blue);
+    border: 1px solid var(--change-blue);
+    background-color: #fff;
+    padding: 0.5rem 1rem;
+    border-radius: 20px; /* Píldoras */
+    font-weight: bold;
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: all 0.2s ease-in-out;
+}
+
+.topic-button:hover {
+    background-color: var(--change-blue);
+    color: #fff;
+}
+
+/* --- FIN ESTILOS LISTA DE PETICIONES --- */
+
+
+/* --- ESTILOS PÁGINA FIRMAR PETICIÓN --- */
+
+/* Tarjeta del formulario de firma */
+.petition-form-card {
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 1.5rem;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+
+/* Limita la altura del formulario sticky y lo hace escroleable si es necesario */
+@media (min-width: 992px) { /* Solo se aplica en 'lg' (desktop) donde es sticky */
+    .sticky-top > .petition-form-card {
+        max-height: calc(100vh - 40px); /* 100% de la altura de la ventana menos el 'top' (20px) y un poco de margen inferior (20px) */
+        overflow-y: auto;
+    }
+}
+
+
+.petition-form-card .form-label {
+    font-size: 0.9rem;
+    font-weight: bold;
+}
+
+.petition-form-card .form-control,
+.petition-form-card .input-group-text {
+    background-color: #f7f7f7;
+    border-color: #ddd;
+}
+.petition-form-card .form-control:focus {
+    background-color: #fff;
+    box-shadow: 0 0 0 0.25rem rgba(0,123,255,.25);
+}
+
+.petition-form-card .btn-link {
+    text-decoration: none;
+    font-size: 0.9rem;
+    padding: 0;
+}
+
+.petition-form-card .small {
+    font-size: 0.8rem;
+}
+
+/* Contenido de la petición (columna izquierda) */
+.petition-content {
+    line-height: 1.7;
+    font-size: 1.1rem;
+}
+
+.petition-content .btn-link {
+    text-decoration: none;
+}
+
+.recent-signers {
+    font-size: 0.9rem;
+    color: var(--change-text-gray);
+    background-color: var(--change-light-gray);
+    padding: 0.5rem 1rem;
+    border-radius: 4px;
+}
+.recent-signers span {
+    margin-left: 1rem;
+}
+
+/* Estilo para el icono de persona */
+.avatar-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background-color: #eee;
+    display: grid;
+    place-items: center;
+    font-size: 2.5rem;
+    color: #aaa;
+    flex-shrink: 0;
+    margin-right: 1rem;
+}
+
+.creator-card {
+    background-color: var(--change-light-gray);
+    border-radius: 8px;
+    padding: 1.5rem;
+}
+
+.comment-card {
+    background-color: #fff;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    padding: 1.5rem;
+}
+
+.support-cta {
+    background-color: var(--change-light-gray);
+}
+.support-cta .btn-primary {
+    background-color: var(--change-blue);
+    border-color: var(--change-blue);
+}
+
+.update-item {
+    padding: 1rem 0;
+    border-bottom: 1px solid #eee;
+}
+.update-item:last-child {
+    border-bottom: none;
+}
+
+.sponsored-petition-card {
+    background-color: #fff;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    overflow: hidden;
+}
+.sponsored-petition-card .card-body {
+    padding: 1rem;
+}
+.sponsored-petition-card .card-title {
+    font-size: 1rem;
+    font-weight: bold;
+    color: #333;
+}
+.sponsored-petition-card img {
+    width: 100%;
+    height: 120px;
+    object-fit: cover;
+}
+
+
+/* --- FIN ESTILOS FIRMAR PETICIÓN --- */
+
+
+/* --- ESTILOS PÁGINA CREAR PETICIÓN --- */
+
+.create-petition-container {
+    background-color: #fff;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    padding: 2rem 1.5rem;
+}
+
+@media (min-width: 768px) {
+    .create-petition-container {
+        padding: 3rem 4rem;
+    }
+}
+
+.intro-image {
+    max-width: 120px;
+    height: auto;
+}
+
+.form-section {
+    border-top: 1px solid #eee;
+    padding-top: 2rem;
+    margin-top: 2rem;
+}
+
+.form-section:first-of-type {
+    border-top: none;
+    padding-top: 0;
+    margin-top: 0;
+}
+
+.form-section .form-control {
+    background-color: #f7f7f7;
+    border-color: #ddd;
+}
+.form-section .form-control:focus {
+    background-color: #fff;
+    box-shadow: 0 0 0 0.25rem rgba(0,123,255,.25);
+}
+
+/* Tarjetas de Alcance (Scope) */
+.scope-card {
+    background-color: #fff;
+    border: 2px solid #eee;
+    border-radius: 8px;
+    padding: 2rem 1rem;
+    cursor: pointer;
+    transition: all 0.2s ease-in-out;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+.scope-card:hover {
+    border-color: #ccc;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+}
+.scope-card i {
+    font-size: 2.5rem;
+    color: var(--change-blue);
+    margin-bottom: 0.5rem;
+}
+.scope-card span {
+    font-weight: bold;
+    color: #333;
+}
+
+/* Estilo para cuando el radio está seleccionado */
+input[type="radio"]:checked + .scope-card {
+    border-color: var(--change-blue);
+    background-color: #f0f7ff;
+}
+
+/* Lista de pasos finales */
+.steps-list {
+    list-style: none;
+    padding-left: 0;
+}
+.steps-list li {
+    display: flex;
+    align-items: center;
+    font-size: 1.1rem;
+    margin-bottom: 1rem;
+}
+.steps-list li::before {
+    content: counter(list-item); /* El número */
+    counter-increment: list-item;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background-color: var(--change-light-gray);
+    border: 2px solid var(--change-blue);
+    color: var(--change-blue);
+    display: grid;
+    place-items: center;
+    font-weight: bold;
+    margin-right: 1rem;
+    flex-shrink: 0;
+}
+
+.info-box {
+    background-color: #f0f7ff;
+    border: 1px solid #bde0ff;
+    border-radius: 8px;
+    padding: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+.info-box i {
+    font-size: 1.5rem;
+    color: var(--change-blue);
+}
+
+/* --- FIN ESTILOS CREAR PETICIÓN --- */
+
+
+/* --- ESTILOS FOOTER (Actualizado) --- */
+footer {
+    background-color: #fff; /* Fondo blanco como en la captura */
+    border-top: 1px solid #eee;
+    padding: 2rem 0;
+    color: var(--change-text-gray);
+    font-size: 0.9rem;
+}
+
+footer h6 {
+    color: #333;
+    font-weight: bold;
+    margin-bottom: 1rem;
+}
+
+footer a {
+    color: var(--change-text-gray);
+    text-decoration: none;
+}
+
+footer a:hover {
+    text-decoration: underline;
+}
+
+footer .list-unstyled li {
+    margin-bottom: 0.5rem;
+}
+
+footer .footer-bottom {
+    font-size: 0.8rem;
+    color: var(--change-text-gray);
+}
+
+.btn-language {
+    background-color: #fff;
+    border: 1px solid #ccc;
+    color: var(--change-text-gray);
+    font-size: 0.9rem;
+}
+.btn-language:hover {
+    background-color: #f8f8f8;
+    color: #333;
+}

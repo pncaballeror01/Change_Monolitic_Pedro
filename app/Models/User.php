@@ -45,4 +45,15 @@ class User extends Authenticatable
             'password' => 'hashed',
         ];
     }
+
+    public function petitions()
+    {
+        return $this->hasMany(Petition::class);
+    }
+
+
+    public function signedPetitions()
+    {
+        return $this->belongsToMany(Petition::class, 'petition_user');
+    }
 }
