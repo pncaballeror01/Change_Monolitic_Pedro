@@ -13,6 +13,7 @@
 
                     <div class="card-body p-5">
 
+                        {{-- Errores de validación --}}
                         @if ($errors->any())
                             <div class="alert alert-danger">
                                 <ul class="mb-0">
@@ -26,42 +27,48 @@
                         <form action="{{ route('petitions.update', $petition->id) }}" method="POST" enctype="multipart/form-data">
                             @csrf
                             @method('PUT')
+
+                            {{-- TÍTULO --}}
                             <div class="mb-4">
                                 <label for="title" class="form-label fw-bold">Título</label>
                                 <input type="text" class="form-control form-control-lg" id="title" name="title" value="{{ old('title', $petition->title) }}" required>
                             </div>
 
+                            {{-- CATEGORÍA --}}
                             <div class="mb-4">
-                                <label for="category_id" class="form-label fw-bold">Tema</label>
-                                <select class="form-select" id="category_id" name="category_id" required>
+                                <label for="category" class="form-label fw-bold">Tema</label>
+                                <select class="form-select" id="category" name="category" required>
                                     <option value="" disabled>Selecciona un tema...</option>
 
                                     @foreach($categories as $category)
                                         <option value="{{ $category->id }}"
-                                            {{ (old('category_id') ?? $petition->category_id) == $category->id ? 'selected' : '' }}>
+                                            {{ (old('category', $petition->category_id) == $category->id) ? 'selected' : '' }}>
                                             {{ $category->name }}
                                         </option>
                                     @endforeach
                                 </select>
                             </div>
 
+                            {{-- DESTINATARIO --}}
                             <div class="mb-4">
                                 <label for="recipient" class="form-label fw-bold">Destinatario</label>
                                 <input type="text" class="form-control" id="recipient" name="recipient" value="{{ old('recipient', $petition->recipient) }}" required>
                             </div>
 
+                            {{-- DESCRIPCIÓN --}}
                             <div class="mb-4">
                                 <label for="description" class="form-label fw-bold">Descripción</label>
                                 <textarea class="form-control" id="description" name="description" rows="8" required>{{ old('description', $petition->description) }}</textarea>
                             </div>
 
+                            {{-- IMAGEN --}}
                             <div class="mb-4">
                                 <label class="form-label fw-bold">Imagen de portada</label>
 
-                                @if($petition->image)
-                                    <div class="mb-3 p-2 border rounded bg-light d-inline-block">
+                               ︃@if($petition->files && $petition->files->count() > 0)
+                                   <div class="mb-3 p-2 border rounded bg-light d-inline-block">
                                         <p class="small text-muted mb-1">Imagen actual:</p>
-                                        <img src="{{ asset('storage/' . $petition->image) }}" alt="Imagen actual" style="height: 120px; object-fit: cover; border-radius: 4px;">
+                                        <img src="{{ asset('uploads/' . $petition->files->first()->file_path) }}" alt="Imagen actual" style="height: 120px; object-fit: cover; border-radius: 4px;">
                                     </div>
                                 @endif
 

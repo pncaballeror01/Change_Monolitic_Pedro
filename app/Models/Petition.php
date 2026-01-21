@@ -30,7 +30,13 @@ class Petition extends Model
     }
 
 
-    public function signers(){
-        return $this->belongsToMany(User::class, 'petition_user');
+    public function signers()
+    {
+        return $this->belongsToMany(User::class, 'petition_user', 'petition_id', 'user_id');
+
+    }
+    public function files()
+    {
+        return $this->hasMany(File::class);
     }
 }

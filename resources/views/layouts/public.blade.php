@@ -5,8 +5,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Change.org Clone</title>
 
+    {{-- Bootstrap & Icons --}}
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
 
     <style>
@@ -15,7 +15,6 @@
         .btn-danger { background-color: #ec2c22; border-color: #ec2c22; }
         .btn-danger:hover { background-color: #c81e14; }
         .navbar-brand { font-weight: bold; font-size: 1.8rem; letter-spacing: -1px; }
-
         body { min-height: 100vh; display: flex; flex-direction: column; }
     </style>
 </head>
@@ -37,8 +36,14 @@
                     <a class="nav-link text-dark fw-bold" href="{{ route('home') }}">Peticiones</a>
                 </li>
 
+                {{-- Mostrar Iniciar Petición --}}
                 <li class="nav-item">
-                    <a class="nav-link text-dark" href="{{ route('petitions.create') }}">Inicia una petición</a>
+                    @auth
+                        <a class="nav-link text-dark" href="{{ route('petitions.create') }}">Inicia una petición</a>
+                    @else
+                        {{-- Si no está logueado, le lleva al login --}}
+                        <a class="nav-link text-dark" href="{{ route('login') }}">Inicia una petición</a>
+                    @endauth
                 </li>
 
                 @guest
@@ -49,13 +54,6 @@
                         <a class="nav-link fw-bold" href="{{ route('register') }}">Registrarse</a>
                     </li>
                 @else
-                    @if(Auth::user()->role === 'admin')
-                        <li class="nav-item">
-                            <a class="nav-link fw-bold text-danger border border-danger rounded px-3 py-1" href="{{ route('admin.index') }}">
-                                <i class="bi bi-speedometer2"></i> Panel Admin
-                            </a>
-                        </li>
-                    @endif
 
                     <li class="nav-item">
                         <a class="nav-link text-dark" href="{{ route('petitions.mine') }}">Mis peticiones</a>
@@ -88,11 +86,12 @@
 </nav>
 
 <main>
+    {{-- ALERTAS  --}}
     @if(session('success'))
-        <div class="alert alert-success text-center mb-0 rounded-0">{{ session('success') }}</div>
+        <div class="alert alert-success text-center mb-0 rounded-0 fw-bold">{{ session('success') }}</div>
     @endif
     @if(session('error'))
-        <div class="alert alert-danger text-center mb-0 rounded-0">{{ session('error') }}</div>
+        <div class="alert alert-danger text-center mb-0 rounded-0 fw-bold">{{ session('error') }}</div>
     @endif
 
     @yield('content')
@@ -106,15 +105,13 @@
                 <ul class="list-unstyled text-muted">
                     <li class="mb-2"><a href="#" class="text-decoration-none text-muted hover-danger">Sobre Change.org</a></li>
                     <li class="mb-2"><a href="#" class="text-decoration-none text-muted hover-danger">Impacto</a></li>
-                    <li class="mb-2"><a href="#" class="text-decoration-none text-muted hover-danger">Empleo</a></li>
-                    <li class="mb-2"><a href="#" class="text-decoration-none text-muted hover-danger">Equipo</a></li>
                 </ul>
             </div>
             <div class="col-lg-3 col-md-6 mb-4 mb-lg-0">
                 <h5 class="fw-bold mb-3">Comunidad</h5>
                 <ul class="list-unstyled text-muted">
                     <li class="mb-2"><a href="#" class="text-decoration-none text-muted hover-danger">Prensa</a></li>
-                    <li class="mb-2"><a href="#" class="text-decoration-none text-muted hover-danger">Normas de la Comunidad</a></li>
+                    <li class="mb-2"><a href="#" class="text-decoration-none text-muted hover-danger">Normas</a></li>
                 </ul>
             </div>
             <div class="col-lg-3 col-md-6 mb-4 mb-md-0">
@@ -123,7 +120,6 @@
                     <li class="mb-2"><a href="#" class="text-decoration-none text-muted hover-danger">Ayuda</a></li>
                     <li class="mb-2"><a href="#" class="text-decoration-none text-muted hover-danger">Guías</a></li>
                     <li class="mb-2"><a href="#" class="text-decoration-none text-muted hover-danger">Privacidad</a></li>
-                    <li class="mb-2"><a href="#" class="text-decoration-none text-muted hover-danger">Términos</a></li>
                 </ul>
             </div>
             <div class="col-lg-3 col-md-6">
@@ -131,7 +127,6 @@
                 <ul class="list-unstyled text-muted mb-0">
                     <li class="mb-2"><a href="#" class="text-decoration-none text-muted hover-danger"><i class="bi bi-twitter-x me-2"></i> X (Twitter)</a></li>
                     <li class="mb-2"><a href="#" class="text-decoration-none text-muted hover-danger"><i class="bi bi-facebook me-2"></i> Facebook</a></li>
-                    <li class="mb-2"><a href="#" class="text-decoration-none text-muted hover-danger"><i class="bi bi-instagram me-2"></i> Instagram</a></li>
                 </ul>
             </div>
         </div>
@@ -144,15 +139,7 @@
                 Esta web está protegida por reCAPTCHA.
             </div>
             <div class="col-md-6 text-center text-md-end">
-                <div class="dropdown">
-                    <button class="btn btn-light btn-sm border dropdown-toggle px-3" type="button" data-bs-toggle="dropdown">
-                        Español (España)
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end small shadow-sm">
-                        <li><a class="dropdown-item active" href="#">Español (España)</a></li>
-                        <li><a class="dropdown-item" href="#">English (US)</a></li>
-                    </ul>
-                </div>
+                <button class="btn btn-light btn-sm border px-3">Español (España)</button>
             </div>
         </div>
     </div>

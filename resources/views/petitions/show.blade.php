@@ -8,18 +8,39 @@
         </div>
 
         <div class="row">
+            {{-- Imagen y Descripción --}}
             <div class="col-lg-8">
-
                 <div class="mb-4 rounded-3 overflow-hidden shadow-sm">
-                    @if($petition->image)
-                        <img src="{{ asset('storage/' . $petition->image) }}" class="w-100" style="max-height: 500px; object-fit: cover;" alt="{{ $petition->title }}">
+                    @php
+                        $imagePath = null;
+
+                        // Buscamos en la tabla 'files'
+                        if ($petition->files && $petition->files->count() > 0) {
+                            $imagePath = $petition->files->first()->file_path;
+                        }
+                        // Buscamos en la columna 'image'
+                        elseif ($petition->image) {
+                            $imagePath = $petition->image;
+                        }
+
+                        // Aseguramos que apunte a 'uploads/'
+                        if ($imagePath) {
+                            $imagePath = Str::replace('petitions/', 'uploads/', $imagePath);
+                            $imagePath = Str::replace('imagenes/', 'uploads/', $imagePath);
+                        }
+                    @endphp
+
+                    @if($imagePath)
+                        <img src="{{ asset($imagePath) }}" class="w-100" style="max-height: 500px; object-fit: cover;" alt="{{ $petition->title }}">
                     @else
+                        {{-- Placeholder si no hay imagen --}}
                         <div class="bg-light d-flex align-items-center justify-content-center text-muted" style="height: 400px;">
                             <i class="bi bi-image fs-1"></i> <span class="ms-2">Sin imagen</span>
                         </div>
                     @endif
                 </div>
 
+                {{-- Datos del Autor y Destinatario --}}
                 <div class="d-flex align-items-center mb-4 border-bottom pb-4">
                     <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width: 48px; height: 48px;">
                         {{ strtoupper(substr($petition->user->name ?? 'U', 0, 1)) }}
@@ -28,13 +49,13 @@
                         <p class="mb-0 small text-muted">Petición iniciada por</p>
                         <p class="mb-0 fw-bold">{{ $petition->user->name ?? 'Usuario Anónimo' }}</p>
                     </div>
-
                     <div class="ms-auto text-end">
                         <p class="mb-0 small text-muted">Dirigida a</p>
                         <p class="mb-0 fw-bold"><i class="bi bi-megaphone"></i> {{ $petition->recipient }}</p>
                     </div>
                 </div>
 
+                {{-- Descripción --}}
                 <div class="mb-5">
                     <h4 class="fw-bold mb-3">La historia</h4>
                     <div class="lead text-secondary" style="font-size: 1.1rem; line-height: 1.8;">
@@ -42,6 +63,7 @@
                     </div>
                 </div>
 
+                {{-- Botones Admin --}}
                 @auth
                     @if(Auth::id() == $petition->user_id)
                         <div class="alert alert-secondary d-flex justify-content-between align-items-center">
@@ -56,13 +78,12 @@
                         </div>
                     @endif
                 @endauth
-
             </div>
 
+            {{-- Firmas --}}
             <div class="col-lg-4">
                 <div class="card shadow border-0 bg-light sticky-top" style="top: 20px; z-index: 10;">
                     <div class="card-body p-4">
-                        }
                         <p class="mb-1">
                             <span class="fw-bold text-dark fs-5">{{ number_format($petition->signatures) }}</span>
                             <span class="text-muted">personas han firmado</span>
@@ -74,7 +95,8 @@
                             if($petition->signatures > 500) $next_goal = 1000;
                             if($petition->signatures > 1000) $next_goal = 5000;
 
-                            $percent = ($petition->signatures / $next_goal) * 100;
+                            // Evitar división por cero
+                            $percent = $next_goal > 0 ? ($petition->signatures / $next_goal) * 100 : 0;
                         @endphp
 
                         <div class="progress mb-2" style="height: 10px;">
@@ -90,7 +112,6 @@
                                     <p class="mb-0 small">Gracias por tu apoyo. Comparte para conseguir más firmas.</p>
                                 </div>
                                 <button class="btn btn-outline-primary w-100 fw-bold mt-2"><i class="bi bi-facebook"></i> Compartir en Facebook</button>
-                                <button class="btn btn-outline-info w-100 fw-bold mt-2"><i class="bi bi-twitter-x"></i> Compartir en X</button>
                             @else
                                 <h4 class="fw-bold mb-3">¡Firma esta petición!</h4>
                                 <div class="d-flex align-items-center mb-3">
@@ -104,14 +125,11 @@
                                     @csrf
                                     <div class="form-check mb-3">
                                         <input class="form-check-input" type="checkbox" checked id="display_name">
-                                        <label class="form-check-label small text-muted" for="display_name">
-                                            Mostrar mi nombre y comentario en esta petición.
-                                        </label>
+                                        <label class="form-check-label small text-muted" for="display_name">Mostrar mi nombre</label>
                                     </div>
                                     <button type="submit" class="btn btn-danger btn-lg w-100 fw-bold">Firmar ahora</button>
                                 </form>
                             @endif
-
                         @else
                             <h4 class="fw-bold mb-3">Firma esta petición</h4>
                             <p class="text-muted small">Necesitas iniciar sesión para firmar.</p>
@@ -120,7 +138,7 @@
                         @endauth
 
                         <p class="extra-small text-muted mt-3 mb-0 text-center" style="font-size: 0.75rem;">
-                            Al firmar, aceptas los Términos de servicio y la Política de privacidad de Change.org.
+                            Al firmar, aceptas los Términos de servicio y la Política de privacidad.
                         </p>
                     </div>
                 </div>

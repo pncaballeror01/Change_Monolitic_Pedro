@@ -12,17 +12,17 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('petition_user', function (Blueprint $table) {
-            $table->primary(['user_id','petition_id']);
-            $table->bigInteger('user_id')->unsigned();
-            $table->bigInteger('petition_id')->unsigned();
-            $table->timestamps();
-            $table->foreign('user_id')
-                ->references('id')
-                ->on('users');
-            $table->foreign('petition_id')
-                ->references('id')
-                ->on('petitions');
+            // Es recomendable tener un ID propio, aunque sea tabla pivote
+            $table->id();
 
+            // Claves foráneas con borrado en cascada
+            $table->foreignId('user_id')->constrained()->onDelete('cascade');
+            $table->foreignId('petition_id')->constrained()->onDelete('cascade');
+
+            $table->timestamps();
+
+            // Evitar que el mismo usuario firme 2 veces la misma petición
+            $table->unique(['user_id', 'petition_id']);
         });
     }
 

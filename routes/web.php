@@ -1,63 +1,80 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PetitionController;
-use App\Http\Controllers\AdminController;
-use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\Artisan;
 
-if (!file_exists(public_path('storage'))) {
-    Artisan::call('storage:link');
-}
+// Controladores de Admin
+use App\Http\Controllers\AdminPetitionController;
+use App\Http\Controllers\AdminCategoriesController;
+use App\Http\Controllers\AdminUsersController;
 
+use App\Http\Middleware\Admin;
 
+// 1. PÁGINA DE INICIO (HOME)
 Route::get('/', [PetitionController::class, 'index'])->name('home');
 
-Route::middleware(['auth', 'admin'])->group(function () {
-    Route::get('/admin', [AdminController::class, 'index'])->name('admin.index');
-    Route::get('/admin/users', [AdminController::class, 'users'])->name('admin.users');
-    Route::delete('/admin/users/{id}', [AdminController::class, 'deleteUser'])->name('admin.users.delete');
-    Route::patch('/admin/petitions/{id}/status', [AdminController::class, 'changeStatus'])->name('admin.petitions.status');
-
-
-    Route::get('/admin/categories', [\App\Http\Controllers\CategoryController::class, 'index'])->name('admin.categories.index');
-    Route::post('/admin/categories', [\App\Http\Controllers\CategoryController::class, 'store'])->name('admin.categories.store');
-    Route::delete('/admin/categories/{id}', [\App\Http\Controllers\CategoryController::class, 'destroy'])->name('admin.categories.destroy');
-});
-
-
-
+// 2. RUTAS DE USUARIO
 Route::middleware('auth')->group(function () {
 
-    // Crear y guardar
+    // --- Gestión de Peticiones ---
     Route::get('/petitions/create', [PetitionController::class, 'create'])->name('petitions.create');
     Route::post('/petitions', [PetitionController::class, 'store'])->name('petitions.store');
 
-    // Editar y Borrar
+    Route::get('/petitions/mine', [PetitionController::class, 'listMine'])->name('petitions.mine');
+    Route::get('/petitions/signed', [PetitionController::class, 'listSigned'])->name('petitions.signed');
+
     Route::get('/petitions/{id}/edit', [PetitionController::class, 'edit'])->name('petitions.edit');
     Route::put('/petitions/{id}', [PetitionController::class, 'update'])->name('petitions.update');
     Route::delete('/petitions/{id}', [PetitionController::class, 'destroy'])->name('petitions.destroy');
 
-    // Mis peticiones y Firmas
-    Route::get('/my-petitions', [PetitionController::class, 'listMine'])->name('petitions.mine');
-    Route::get('/petitions/signed', [PetitionController::class, 'listSigned'])->name('petitions.signed');
     Route::post('/petitions/{id}/sign', [PetitionController::class, 'sign'])->name('petitions.sign');
 
-    // Perfil
+    // --- Perfil ---
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-
-    Route::get('/dashboard', function () {
-        return view('dashboard');
-    })->middleware(['verified'])->name('dashboard');
 });
 
+// 3. RUTAS DE ADMIN
+Route::middleware(['auth', Admin::class])->group(function () {
 
-Route::controller(PetitionController::class)->group(function () {
-    Route::get('/petitions', 'index')->name('petitions.index');
-    Route::get('/petitions/{id}', 'show')->name('petitions.show');
+    Route::get('/admin', [AdminPetitionController::class, 'index'])->name('admin.home');
+
+    // Admin Peticiones
+    Route::controller(AdminPetitionController::class)->group(function() {
+        Route::get('admin/petitions', 'index')->name('adminpetitions.index');
+        Route::get('admin/petitions/add', 'create')->name('adminpetitions.create');
+        Route::post('admin/petitions', 'store')->name('adminpetitions.store'); // Esta es la del formulario
+        Route::get('admin/petitions/edit/{id}', 'edit')->name('adminpetitions.edit');
+        Route::put('admin/petitions/{id}', 'update')->name('adminpetitions.update'); // Esta es la de editar
+        Route::delete('admin/petitions/{id}', 'delete')->name('adminpetitions.delete');
+        Route::put('admin/petitions/status/{id}', 'cambiarEstado')->name('adminpetitions.estado');
+        Route::get('admin/petitions/{id}', 'show')->name('adminpetitions.show');
+    });
+
+    // Admin Categorías
+    Route::controller(AdminCategoriesController::class)->group(function() {
+        Route::get('admin/categories', 'index')->name('admincategories.index');
+        Route::get('admin/categories/add', 'create')->name('admincategories.create');
+        Route::post('admin/categories', 'store')->name('admincategories.store');
+        Route::get('admin/categories/edit/{id}', 'edit')->name('admincategories.edit');
+        Route::put('admin/categories/{id}', 'update')->name('admincategories.update');
+        Route::delete('admin/categories/{id}', 'delete')->name('admincategories.delete');
+    });
+
+    // Admin Usuarios
+    Route::controller(AdminUsersController::class)->group(function() {
+        Route::get('admin/users', 'index')->name('adminusers.index');
+        Route::get('admin/users/edit/{id}', 'edit')->name('adminusers.edit');
+        Route::put('admin/users/{id}', 'update')->name('adminusers.update');
+        Route::delete('admin/users/{id}', 'delete')->name('adminusers.delete');
+    });
 });
 
+// 4. RUTA COMODÍN
+// Esta ruta captura cualquier cosa que parezca "/petitions/algo".
+// Si la pones arriba, bloquea "create", "mine", etc.
+Route::get('/petitions/{id}', [PetitionController::class, 'show'])->name('petitions.show');
 
 require __DIR__.'/auth.php';
