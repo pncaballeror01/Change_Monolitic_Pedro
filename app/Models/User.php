@@ -51,7 +51,6 @@ class User extends Authenticatable
         return $this->hasMany(Petition::class);
     }
 
-
     public function signedPetitions()
     {
         return $this->belongsToMany(Petition::class, 'petition_user');

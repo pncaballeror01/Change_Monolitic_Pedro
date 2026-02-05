@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use http\Env\Response;
 use Illuminate\Http\Request;
 use App\Models\Petition;
 use App\Models\Category;
@@ -38,24 +39,31 @@ class AdminPetitionController extends Controller
             'title'       => 'required|max:255',
             'description' => 'required',
             'category_id' => 'required',
-            'file'        => 'required|image|mimes:jpeg,png,jpg,gif|max:2048',
+            'recipient'   => 'required',
+            'file'        => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048', // 'nullable' si en la vista es opcional
         ]);
 
-        // Guardar la Petición
+        //crear la instancia con los datos básicos
         $peticion = new Petition($request->except('file'));
-        $peticion->state = 'pendiente';
-        // $peticion->user_id = auth()->id();
+
+        $peticion->signatures = 0;
+        $peticion->status = 'pending';
+
+        //asignar el ID del admin que crea la petición para evitar error
+        $peticion->user_id = auth()->id();
+
+        //guardar la petición para obtener el ID
         $peticion->save();
 
-        // Guardar imagen en tabla FILES
+        //guardar imagen en tabla FILES (si se subió)
         if ($request->hasFile('file')) {
             $file = $request->file('file');
             $nombreArchivo = time() . '_' . $file->getClientOriginalName();
 
-            // Mover img físico a public/uploads
+            // Mover img a public/uploads
             $file->move(public_path('uploads'), $nombreArchivo);
 
-            // Crear registro en BD
+            // Crear registro en tabla FileModel
             $newFile = new FileModel();
             $newFile->petition_id = $peticion->id;
             $newFile->name = $nombreArchivo;
@@ -63,7 +71,7 @@ class AdminPetitionController extends Controller
             $newFile->save();
         }
 
-        return redirect()->route('adminpetitions.index');
+        return redirect()->route('adminpetitions.index')->with('success', 'Petición creada correctamente');
     }
 
     public function edit($id)
@@ -84,7 +92,7 @@ class AdminPetitionController extends Controller
 
         $peticion = Petition::findOrFail($id);
 
-        // Actualizar datos básicos
+        // Actualizar datos
         $peticion->title       = $request->input('title');
         $peticion->description = $request->input('description');
         $peticion->category_id = $request->input('category_id');
@@ -125,10 +133,10 @@ class AdminPetitionController extends Controller
 
         // "Si una petición está firmada, no se debe poder borrar"
         if ($peticion->signers()->count() > 0) {
-            return redirect()->back()->with('error', 'No puedes borrar una petición que ya tiene firmas.');
+            return back()->with('error', 'No puedes borrar una petición que ya tiene firmas.');
+
+            //return back()->withError('No se pueede borrar esa peticion')->withInput();
         }
-
-
 
         foreach($peticion->files as $file) {
             if (File::exists(public_path('uploads/' . $file->file_path))) {
@@ -136,8 +144,6 @@ class AdminPetitionController extends Controller
             }
             $file->delete();
         }
-
-
         if ($peticion->img && File::exists(public_path('uploads/' . $peticion->img))) {
             File::delete(public_path('uploads/' . $peticion->img));
         }
@@ -150,10 +156,17 @@ class AdminPetitionController extends Controller
     public function cambiarEstado($id)
     {
         $peticion = Petition::findOrFail($id);
-        // Cambia de pendiente a aceptada
-        $peticion->state = ($peticion->state == 'pendiente') ? 'aceptada' : 'pendiente';
+
+        if ($peticion->status == 'pending') {
+            $peticion->status = 'accepted';
+            $mensaje = 'Petición aceptada y publicada.';
+        } else {
+            $peticion->status = 'pending';
+            $mensaje = 'Petición devuelta a estado pendiente.';
+        }
+
         $peticion->save();
 
-        return redirect()->back();
+        return redirect()->back()->with('success', $mensaje);
     }
 }

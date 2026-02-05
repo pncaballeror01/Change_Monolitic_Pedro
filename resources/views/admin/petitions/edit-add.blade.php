@@ -1,101 +1,112 @@
 @extends('layouts.admin')
 
 @section('content')
-    <div class="container-fluid">
-        <div class="card">
-            <div class="card-header">
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
 
-                <h1 class="h3">{{ isset($peticion) ? 'Editar Petición' : 'Nueva Petición' }}</h1>
-            </div>
-
-            <div class="card-body">
-                {{--
-                    IMPORTANTE:
-                    1. action: Si existe $peticion, vamos a update. Si no, a store
-                --}}
-                <form action="{{ isset($peticion) ? route('adminpetitions.update', $peticion->id) : route('adminpetitions.store') }}"
-                      method="POST"
-                      enctype="multipart/form-data">
-
-                    @csrf
-
-                    @if(isset($peticion))
-                        @method('PUT')
-                    @endif
-
-                    {{-- CAMPO: TÍTULO --}}
-                    <div class="mb-3">
-                        <label for="title" class="form-label">Título de la petición</label>
-                        <input type="text"
-                               name="title"
-                               id="title"
-                               class="form-control"
-                               value="{{ old('title', $peticion->title ?? '') }}"
-                               required>
-                        @error('title') <span class="text-danger">{{ $message }}</span> @enderror
+                <div class="card shadow-lg border-0 rounded-3">
+                    <div class="card-header bg-white border-0 pt-4 pb-0 text-center">
+                        <h2 class="fw-bold text-dark">
+                            {{ isset($peticion) ? 'Editar petición' : 'Nueva Petición' }}
+                        </h2>
+                        <p class="text-muted">
+                            {{ isset($peticion) ? 'Modifica los detalles como administrador.' : 'Rellena el formulario para crear una causa.' }}
+                        </p>
                     </div>
 
-                    {{-- CATEGORÍA --}}
-                    <div class="mb-3">
-                        <label for="category_id" class="form-label">Categoría</label>
-                        <select name="category_id" id="category_id" class="form-control" required>
-                            <option value="">-- Selecciona una categoría --</option>
-                            @foreach($categorias as $cat)
-                                <option value="{{ $cat->id }}"
-                                    {{-- Lógica para dejar seleccionada la opción correcta al editar --}}
-                                    {{ (old('category_id', $peticion->category_id ?? '') == $cat->id) ? 'selected' : '' }}>
-                                    {{ $cat->name }}
-                                </option>
-                            @endforeach
-                        </select>
-                        @error('category_id') <span class="text-danger">{{ $message }}</span> @enderror
-                    </div>
-
-                    {{-- DESCRIPCIÓN --}}
-                    <div class="mb-3">
-                        <label for="description" class="form-label">Descripción</label>
-                        <textarea name="description"
-                                  id="description"
-                                  rows="5"
-                                  class="form-control"
-                                  required>{{ old('description', $peticion->description ?? '') }}</textarea>
-                        @error('description') <span class="text-danger">{{ $message }}</span> @enderror
-                    </div>
-
-                    {{-- IMAGEN --}}
-                    <div class="mb-3">
-                        <label for="file" class="form-label">Imagen de la petición</label>
-
-                        {{-- Si estamos editando y ya hay imagen, la mostramos --}}
-                        @if(isset($peticion) && $peticion->img)
-                            <div class="my-2">
-                                <p>Imagen actual:</p>
-                                <img src="{{ asset('uploads/' . $peticion->img) }}"
-                                     alt="Imagen actual"
-                                     style="max-width: 200px; border: 1px solid #ddd; padding: 5px;">
+                    <div class="card-body p-5">
+                        @if ($errors->any())
+                            <div class="alert alert-danger">
+                                <ul class="mb-0">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
                             </div>
                         @endif
 
-                        <input type="file"
-                               name="file"
-                               id="file"
-                               class="form-control"
-                               accept="image/*"
-                            {{ isset($peticion) ? '' : 'required' }}>
+                        <form action="{{ isset($peticion) ? route('adminpetitions.update', $peticion->id) : route('adminpetitions.store') }}"
+                              method="POST"
+                              enctype="multipart/form-data">
 
-                        @error('file') <span class="text-danger">{{ $message }}</span> @enderror
+                            @csrf
+                            @if(isset($peticion))
+                                @method('PUT')
+                            @endif
+
+                            <div class="mb-4">
+                                <label for="title" class="form-label fw-bold">Título</label>
+                                <input type="text" class="form-control form-control-lg" id="title" name="title"
+                                       value="{{ old('title', $peticion->title ?? '') }}" required>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="category_id" class="form-label fw-bold">Categoría</label>
+                                <select class="form-select" id="category_id" name="category_id" required>
+                                    <option value="" selected disabled>Selecciona...</option>
+                                    @if(isset($categorias))
+                                        @foreach($categorias as $cat)
+                                            <option value="{{ $cat->id }}"
+                                                {{ (old('category_id', $peticion->category_id ?? '') == $cat->id) ? 'selected' : '' }}>
+                                                {{ $cat->name }}
+                                            </option>
+                                        @endforeach
+                                    @endif
+                                </select>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="recipient" class="form-label fw-bold">Destinatario</label>
+                                <input type="text" class="form-control" id="recipient" name="recipient"
+                                       value="{{ old('recipient', $peticion->recipient ?? '') }}" required>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="description" class="form-label fw-bold">Descripción</label>
+                                <textarea class="form-control" id="description" name="description" rows="6" required>{{ old('description', $peticion->description ?? '') }}</textarea>
+                            </div>
+
+                            <div class="mb-4">
+                                <label for="file" class="form-label fw-bold">Imagen</label>
+                                <div class="mb-3 text-center">
+                                    @php
+                                        $rutaImagen = null;
+                                        if(isset($peticion)) {
+                                            $fileImage = $peticion->files->first();
+                                            if ($fileImage) {
+                                                $rutaImagen = Str::startsWith($fileImage->file_path, 'uploads/') ? $fileImage->file_path : 'uploads/' . $fileImage->file_path;
+                                            } elseif ($peticion->img) {
+                                                $rutaImagen = 'uploads/' . $peticion->img;
+                                            }
+                                        }
+                                    @endphp
+                                    <img id="preview-img" src="{{ $rutaImagen ? asset($rutaImagen) : '#' }}" class="img-thumbnail shadow-sm {{ $rutaImagen ? '' : 'd-none' }}" style="max-height: 200px;">
+                                </div>
+                                <input type="file" class="form-control" id="file" name="file" accept="image/*" onchange="previewImage(event)">
+                            </div>
+
+                            <div class="d-grid gap-2 mt-5">
+                                <button type="submit" class="btn btn-danger btn-lg fw-bold shadow-sm">
+                                    {{ isset($peticion) ? 'Actualizar' : 'Crear petición' }}
+                                </button>
+                                <a href="{{ route('adminpetitions.index') }}" class="btn btn-link text-muted text-decoration-none text-center">Cancelar</a>
+                            </div>
+                        </form>
                     </div>
-
-                    {{-- BOTONES --}}
-                    <div class="mt-4">
-                        <button type="submit" class="btn btn-primary">
-                            {{ isset($peticion) ? 'Actualizar Petición' : 'Guardar Petición' }}
-                        </button>
-                        <a href="{{ route('adminpetitions.index') }}" class="btn btn-secondary">Cancelar</a>
-                    </div>
-
-                </form>
+                </div>
             </div>
         </div>
     </div>
+
+    <script>
+        function previewImage(event) {
+            var input = event.target;
+            var image = document.getElementById('preview-img');
+            if (input.files && input.files[0]) {
+                image.src = URL.createObjectURL(input.files[0]);
+                image.classList.remove('d-none');
+            }
+        }
+    </script>
 @endsection

@@ -1,48 +1,55 @@
 @extends('layouts.admin')
 
-@section('title', 'Edit User')
+@section('title', 'Editar Usuario')
 
 @section('content')
-    <div style="max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
 
-        <h1 style="margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 10px;">
-            Edit User: {{ $user->name }}
-        </h1>
+                <div class="card shadow-lg border-0 rounded-3">
+                    <div class="card-header bg-white border-0 pt-4 pb-0 text-center">
+                        <h3 class="fw-bold text-dark">Editar Usuario</h3>
+                        <p class="text-muted small">ID: {{ $user->id }} | Email: {{ $user->email }}</p>
+                    </div>
 
-        <form action="{{ route('adminusers.update', $user->id) }}" method="POST">
-            @csrf
-            @method('PUT')
+                    <div class="card-body p-5">
+                        @if ($errors->any())
+                            <div class="alert alert-danger">
+                                <ul class="mb-0">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
 
-            <div style="margin-bottom: 15px;">
-                <label style="display:block; font-weight:bold; margin-bottom:5px; color:#666;">Name</label>
-                <input type="text" value="{{ $user->name }}" disabled
-                       style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; background-color: #f9f9f9;">
+                        <form action="{{ route('adminusers.update', $user->id) }}" method="POST">
+                            @csrf
+                            @method('PUT')
+
+                            <div class="mb-4">
+                                <label for="name" class="form-label fw-bold">Nombre del Usuario</label>
+                                <input type="text" class="form-control form-control-lg" id="name" name="name"
+                                       value="{{ old('name', $user->name) }}" required>
+                            </div>
+
+                            <div class="mb-4">
+                                <label class="form-label fw-bold text-muted">Correo Electrónico (Solo lectura)</label>
+                                <input type="text" class="form-control bg-light" value="{{ $user->email }}" disabled>
+                            </div>
+
+                            <div class="d-grid gap-2 mt-4">
+                                <button type="submit" class="btn btn-danger btn-lg fw-bold shadow-sm">
+                                    Actualizar Nombre
+                                </button>
+                                <a href="{{ route('adminusers.index') }}" class="btn btn-link text-muted text-decoration-none text-center">Cancelar</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
             </div>
-
-            <div style="margin-bottom: 15px;">
-                <label style="display:block; font-weight:bold; margin-bottom:5px; color:#666;">Email</label>
-                <input type="text" value="{{ $user->email }}" disabled
-                       style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; background-color: #f9f9f9;">
-            </div>
-
-            <div style="margin-bottom: 20px;">
-                <label for="role_id" style="display:block; font-weight:bold; margin-bottom:5px;">Role</label>
-                <select name="role_id" id="role_id" required
-                        style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
-                    <option value="1" {{ $user->role_id == 1 ? 'selected' : '' }}>User (Normal)</option>
-                    <option value="2" {{ $user->role_id == 2 ? 'selected' : '' }}>Admin</option>
-                </select>
-                <small style="color: #888;">Note: Role 2 gives full access to the Admin Panel.</small>
-            </div>
-
-            <div style="display: flex; gap: 10px;">
-                <button type="submit" style="background-color: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-weight: bold;">
-                    Update Role
-                </button>
-                <a href="{{ route('adminusers.index') }}" style="background-color: #6c757d; color: white; text-decoration: none; padding: 10px 20px; border-radius: 4px; font-weight: bold; display: inline-block;">
-                    Cancel
-                </a>
-            </div>
-        </form>
+        </div>
     </div>
 @endsection

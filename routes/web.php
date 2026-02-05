@@ -48,27 +48,29 @@ Route::middleware(['auth', Admin::class])->group(function () {
         Route::post('admin/petitions', 'store')->name('adminpetitions.store'); // Esta es la del formulario
         Route::get('admin/petitions/edit/{id}', 'edit')->name('adminpetitions.edit');
         Route::put('admin/petitions/{id}', 'update')->name('adminpetitions.update'); // Esta es la de editar
-        Route::delete('admin/petitions/{id}', 'delete')->name('adminpetitions.delete');
-        Route::put('admin/petitions/status/{id}', 'cambiarEstado')->name('adminpetitions.estado');
+        Route::delete('admin/petitions/{id}', 'delete', [AdminPetitionController::class, 'delete'])->name('adminpetitions.delete');
+        Route::put('admin/petitions/status/{id}', [AdminPetitionController::class,'cambiarEstado'])->name('adminpetitions.estado');
         Route::get('admin/petitions/{id}', 'show')->name('adminpetitions.show');
     });
 
     // Admin Categorías
     Route::controller(AdminCategoriesController::class)->group(function() {
-        Route::get('admin/categories', 'index')->name('admincategories.index');
-        Route::get('admin/categories/add', 'create')->name('admincategories.create');
-        Route::post('admin/categories', 'store')->name('admincategories.store');
-        Route::get('admin/categories/edit/{id}', 'edit')->name('admincategories.edit');
-        Route::put('admin/categories/{id}', 'update')->name('admincategories.update');
-        Route::delete('admin/categories/{id}', 'delete')->name('admincategories.delete');
+        Route::get('admin/categories', [AdminCategoriesController::class, 'index'])->name('admincategories.index');
+        Route::get('admin/categories/create', [AdminCategoriesController::class, 'create'])->name('admincategories.create');
+        Route::post('admin/categories', [AdminCategoriesController::class, 'store'])->name('admincategories.store');
+        Route::get('admin/categories/{id}/edit', [AdminCategoriesController::class, 'edit'])->name('admincategories.edit');
+        Route::put('admin/categories/{id}', [AdminCategoriesController::class, 'update'])->name('admincategories.update');
+        Route::delete('admin/categories/{id}', [AdminCategoriesController::class, 'delete'])->name('admincategories.delete');
     });
+
+
 
     // Admin Usuarios
     Route::controller(AdminUsersController::class)->group(function() {
-        Route::get('admin/users', 'index')->name('adminusers.index');
-        Route::get('admin/users/edit/{id}', 'edit')->name('adminusers.edit');
-        Route::put('admin/users/{id}', 'update')->name('adminusers.update');
-        Route::delete('admin/users/{id}', 'delete')->name('adminusers.delete');
+        Route::get('admin/users', [AdminUsersController::class, 'index'])->name('adminusers.index');
+        Route::get('admin/users/{id}/edit', [AdminUsersController::class, 'edit'])->name('adminusers.edit');
+        Route::put('admin/users/{id}', [AdminUsersController::class, 'update'])->name('adminusers.update');
+        Route::delete('admin/users/{id}', [AdminUsersController::class, 'delete'])->name('adminusers.delete');
     });
 });
 

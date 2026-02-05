@@ -1,42 +1,55 @@
 @extends('layouts.admin')
 
-@section('title', isset($categoria) ? 'Edit Category' : 'New Category')
+@section('title', isset($category) ? 'Edit Category' : 'New Category')
 
 @section('content')
-    <div style="max-width: 600px; margin: 0 auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.05);">
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-6">
 
-        <h1 style="margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 10px;">
-            {{ isset($categoria) ? 'Edit Category' : 'Create New Category' }}
-        </h1>
+                <div class="card shadow-lg border-0 rounded-3">
+                    <div class="card-header bg-white border-0 pt-4 pb-0 text-center">
+                        <h3 class="fw-bold text-dark">
+                            {{ isset($category) ? 'Editar Categoría' : 'Nueva Categoría' }}
+                        </h3>
+                    </div>
 
-        <form action="{{ isset($categoria) ? route('admincategorias.update', $categoria->id) : route('admincategorias.store') }}" method="POST">
-            @csrf
-            @if(isset($categoria))
-                @method('PUT')
-            @endif
+                    <div class="card-body p-5">
+                        {{-- Errores --}}
+                        @if ($errors->any())
+                            <div class="alert alert-danger">
+                                <ul class="mb-0">
+                                    @foreach ($errors->all() as $error)
+                                        <li>{{ $error }}</li>
+                                    @endforeach
+                                </ul>
+                            </div>
+                        @endif
 
-            <div style="margin-bottom: 15px;">
-                <label for="name" style="display:block; font-weight:bold; margin-bottom:5px;">Category Name</label>
-                <input type="text" name="name" id="name"
-                       value="{{ old('name', $categoria->name ?? '') }}"
-                       required
-                       style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">
+                        <form action="{{ isset($category) ? route('admincategories.update', $category->id) : route('admincategories.store') }}" method="POST">
+                            @csrf
+                            @if(isset($category))
+                                @method('PUT')
+                            @endif
+
+                            <div class="mb-4">
+                                <label for="name" class="form-label fw-bold">Nombre de la Categoría</label>
+                                <input type="text" class="form-control form-control-lg" id="name" name="name"
+                                       value="{{ old('name', $category->name ?? '') }}"
+                                       placeholder="Ej: Medio Ambiente, Salud..." required>
+                            </div>
+
+                            <div class="d-grid gap-2 mt-4">
+                                <button type="submit" class="btn btn-danger btn-lg fw-bold shadow-sm">
+                                    {{ isset($category) ? 'Actualizar' : 'Guardar Categoría' }}
+                                </button>
+                                <a href="{{ route('admincategories.index') }}" class="btn btn-link text-muted text-decoration-none text-center">Cancelar</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
             </div>
-
-            <div style="margin-bottom: 20px;">
-                <label for="description" style="display:block; font-weight:bold; margin-bottom:5px;">Description</label>
-                <textarea name="description" id="description" rows="3"
-                          style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;">{{ old('description', $categoria->description ?? '') }}</textarea>
-            </div>
-
-            <div style="display: flex; gap: 10px;">
-                <button type="submit" style="background-color: #007bff; color: white; border: none; padding: 10px 20px; border-radius: 4px; cursor: pointer; font-weight: bold;">
-                    {{ isset($categoria) ? 'Update' : 'Save' }}
-                </button>
-                <a href="{{ route('admincategorias.index') }}" style="background-color: #6c757d; color: white; text-decoration: none; padding: 10px 20px; border-radius: 4px; font-weight: bold; display: inline-block;">
-                    Cancel
-                </a>
-            </div>
-        </form>
+        </div>
     </div>
 @endsection

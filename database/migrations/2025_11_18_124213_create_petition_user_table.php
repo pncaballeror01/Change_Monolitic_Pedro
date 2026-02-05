@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('petition_user', function (Blueprint $table) {
-            // Es recomendable tener un ID propio, aunque sea tabla pivote
+            
             $table->id();
 
             // Claves foráneas con borrado en cascada

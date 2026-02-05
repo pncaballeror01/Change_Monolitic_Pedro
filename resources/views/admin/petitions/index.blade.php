@@ -3,6 +3,21 @@
 @section('title', 'Petitions')
 
 @section('content')
+
+    <div style="margin-bottom: 20px;">
+        @if(session('success'))
+            <div class="alert alert-success">
+                {{ session('success') }}
+            </div>
+        @endif
+
+        @if(session('error'))
+            <div class="alert alert-danger">
+                {{ session('error') }}
+            </div>
+        @endif
+    </div>
+
     <div style="margin-bottom: 20px;">
         <a href="{{ route('adminpetitions.create') }}" class="btn-new">New</a>
     </div>
@@ -23,57 +38,54 @@
             <tbody>
             @foreach($peticiones as $peticion)
                 <tr>
-                    {{-- COLUMNA IMAGEN --}}
                     <td class="col-img">
                         @php
                             $fileImage = $peticion->files->first();
                             $rutaImagen = null;
-
                             if ($fileImage) {
-                                if (Str::startsWith($fileImage->file_path, 'uploads/')) {
-                                    $rutaImagen = $fileImage->file_path;
-                                } else {
-                                    $rutaImagen = 'uploads/' . $fileImage->file_path;
-                                }
-                            }
-                            elseif ($peticion->img) {
+                                $rutaImagen = Str::startsWith($fileImage->file_path, 'uploads/') ? $fileImage->file_path : 'uploads/' . $fileImage->file_path;
+                            } elseif ($peticion->img) {
                                 $rutaImagen = 'uploads/' . $peticion->img;
-                            } elseif ($peticion->file) {
-                                $rutaImagen = 'uploads/' . $peticion->file;
                             }
                         @endphp
 
                         @if($rutaImagen)
-                            <img src="{{ asset($rutaImagen) }}" alt="Img" style="width: 50px; height: 50px; object-fit: cover; border-radius: 50%;">
+                            <img src="{{ asset($rutaImagen) }}" alt="Img">
                         @else
-                            <img src="https://via.placeholder.com/50?text=No+Img" alt="Sin imagen" style="width: 50px; height: 50px; object-fit: cover; border-radius: 50%; background-color: #eee;">
+                            <img src="https://via.placeholder.com/50?text=No+Img" alt="Sin imagen" style="background-color: #eee;">
                         @endif
                     </td>
 
                     <td>{{ $peticion->id }}</td>
                     <td>{{ $peticion->title }}</td>
                     <td>{{ Str::limit($peticion->description, 30) }}</td>
-                    <td>{{ $peticion->firmas_count ?? 0 }}</td>
+                    <td>{{ $peticion->signatures ?? 0 }}</td>
+
+                    {{-- ESTADO --}}
                     <td>
-                        <span style="color: {{ ($peticion->estado == 'aceptada' || $peticion->state == 'aceptada') ? 'green' : 'gray' }}; font-weight:bold; text-transform: capitalize;">
-                            {{ $peticion->estado ?? $peticion->state ?? 'pendiente' }}
+                        <span style="color: {{ $peticion->status == 'accepted' ? 'green' : 'gray' }}; font-weight:bold; text-transform: capitalize;">
+                            {{ $peticion->status }}
                         </span>
                     </td>
 
+                    {{-- ACCIONES --}}
                     <td>
+                        <form action="{{ route('adminpetitions.estado', $peticion->id) }}" method="POST" style="display:inline;">
+                            @csrf
+                            @method('PUT')
+                            <button type="submit"
+                                    class="action-btn btn-approve"
+                                    style="background-color: {{ $peticion->status == 'accepted' ? '#6c757d' : '#28a745' }}; border:none;"
+                                    title="{{ $peticion->status == 'accepted' ? 'Poner en pendiente' : 'Aprobar' }}">
+                                <i class="fa-solid {{ $peticion->status == 'accepted' ? 'fa-rotate-left' : 'fa-check' }}"></i>
+                            </button>
+                        </form>
+
                         <a href="{{ route('adminpetitions.edit', $peticion->id) }}" class="action-btn btn-edit" title="Edit">
                             <i class="fa-solid fa-pen-to-square"></i>
                         </a>
 
-                        <form action="{{ route('adminpetitions.estado', $peticion->id) }}" method="POST" style="display:inline;">
-                            @csrf
-                            @method('PUT')
-                            <button type="submit" class="action-btn btn-check" title="Change Status">
-                                <i class="fa-solid fa-check"></i>
-                            </button>
-                        </form>
-
-                        <form action="{{ route('adminpetitions.delete', $peticion->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('Are you sure you want to delete this petition?');">
+                        <form action="{{ route('adminpetitions.delete', $peticion->id) }}" method="POST" style="display:inline;" onsubmit="return confirm('¿Estás seguro?');">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="action-btn btn-delete" title="Delete">
@@ -86,7 +98,7 @@
             </tbody>
         </table>
 
-        <div class="pagination" style="margin-top: 20px;">
+        <div class="pagination">
             {{ $peticiones->links() }}
         </div>
     </div>
